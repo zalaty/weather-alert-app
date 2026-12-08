@@ -39,15 +39,31 @@ number.
 **Avisa** is an Expo Router weather app (SDK 54). Routing is file-based under `app/`:
 `app/_layout.tsx` is the root layout (gates rendering on i18n init, see below), and
 `app/(tabs)/` holds the four tab screens (`index` = home, `forecast`, `alerts`, `settings`) plus
-`(tabs)/_layout.tsx` which defines the tab bar. `App.tsx` and `index.ts` at the repo root are
-leftover Expo template files and are **not** part of the running app — the real entry point is
-`expo-router/entry` (see `package.json` `"main"`).
+`(tabs)/_layout.tsx` which defines the tab bar.
+
+**`index.ts` at the repo root is the REAL entry point (`package.json` `"main"`) — never delete it.**
+It imports `services/backgroundRefresh.ts` (which calls `TaskManager.defineTask` at module scope)
+and then `expo-router/entry`. The task must be defined globally as soon as the bundle loads,
+because when Android runs it with the app closed no component is mounted, so defining it in
+`app/_layout.tsx` would not work. (An older `index.ts` was the unused Expo template and was deleted
+in July 2026; this one is different — don't repeat that.)
 
 **Data flow**: `hooks/useWeather.ts` is the single orchestration point for weather data. It decides
 between GPS (`expo-location`) and a manually-searched city, applies a 30-minute cache
 (`lastUpdated` in the store), calls `services/weatherApi.ts` to fetch from the Visual Crossing
 Timeline API (key in `EXPO_PUBLIC_WEATHER_API_KEY`, `.env`) and reverse-geocodes via Nominatim,
 then calls `replanAlerts()` (`services/alertScheduler.ts`).
+
+**Background refresh** (`services/backgroundRefresh.ts`, `expo-background-task` +
+`expo-task-manager`): every `BACKGROUND_REFRESH_INTERVAL_MINUTES` (240) it refetches with the
+**last saved GPS coordinates** (from the GPS snapshot; it never asks for a new location — no
+`ACCESS_BACKGROUND_LOCATION`), saves the snapshot and calls `replanAlerts({ gpsData })`, skipping
+Nominatim by reusing the saved city name. Outside the mounted app it must call `initI18n()` and
+`ensureUnitsHydrated()` itself. It always emits `background_refresh { ok, reason, had_coords,
+scheduled_count, ms }` and flushes PostHog. Registered only while at least one alert is active
+(`syncBackgroundRefreshRegistration()`, called at startup and when alerts change); there is
+deliberately no unregister-on-inactivity. Pure helpers live in `utils/backgroundRefresh.ts`.
+Doesn't run in Expo Go, nor while the app is in the foreground.
 
 **Alerts**: `services/alertEngine.ts` is pure (`planAlerts`, unit-tested): for each active alert it
 finds the first hour in the next 24 h of forecast that crosses the threshold and plans a notice

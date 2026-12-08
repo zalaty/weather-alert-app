@@ -121,7 +121,15 @@
       "label": "Powiadomienia",
       "on": "Włączone",
       "off": "Wyłączone",
-      "hint": "Otwiera ustawienia systemu"
+      "hint": "Otwiera ustawienia systemu",
+      "lastCheckJustNow": "Ostatnie sprawdzenie: przed chwilą",
+      "lastCheckMinutes": "Ostatnie sprawdzenie: {{count}} min temu",
+      "lastCheckHours": "Ostatnie sprawdzenie: {{count}} godz. temu",
+      "lastCheckDays_one": "Ostatnie sprawdzenie: {{count}} dzień temu",
+      "lastCheckDays_few": "Ostatnie sprawdzenie: {{count}} dni temu",
+      "lastCheckDays_many": "Ostatnie sprawdzenie: {{count}} dni temu",
+      "lastCheckDays_other": "Ostatnie sprawdzenie: {{count}} dnia temu",
+      "lastCheckNever": "Ostatnie sprawdzenie: jeszcze żadne"
     },
     "help": {
       "rate": "Oceń Avisa",

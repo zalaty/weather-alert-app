@@ -119,7 +119,13 @@
       "label": "Benachrichtigungen",
       "on": "Aktiviert",
       "off": "Deaktiviert",
-      "hint": "Öffnet die Systemeinstellungen"
+      "hint": "Öffnet die Systemeinstellungen",
+      "lastCheckJustNow": "Letzte Prüfung: gerade eben",
+      "lastCheckMinutes": "Letzte Prüfung: vor {{count}} Min.",
+      "lastCheckHours": "Letzte Prüfung: vor {{count}} Std.",
+      "lastCheckDays_one": "Letzte Prüfung: vor {{count}} Tag",
+      "lastCheckDays_other": "Letzte Prüfung: vor {{count}} Tagen",
+      "lastCheckNever": "Letzte Prüfung: noch keine"
     },
     "help": {
       "rate": "Avisa bewerten",

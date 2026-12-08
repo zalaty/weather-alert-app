@@ -3,7 +3,7 @@
     "name": "Avisa",
     "slug": "weather-alert-app",
     "scheme": "weatheralert",
-    "version": "1.4.2",
+    "version": "1.5.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -54,7 +54,8 @@
         }
       ],
       "./plugins/withOkHttpVersion",
-      "./plugins/withOptionalHardwareFeatures"
+      "./plugins/withOptionalHardwareFeatures",
+      "expo-background-task"
     ],
     "extra": {
       "router": {},

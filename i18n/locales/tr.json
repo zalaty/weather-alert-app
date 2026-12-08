@@ -119,7 +119,13 @@
       "label": "Bildirimler",
       "on": "Etkin",
       "off": "Devre dışı",
-      "hint": "Sistem ayarlarını açar"
+      "hint": "Sistem ayarlarını açar",
+      "lastCheckJustNow": "Son kontrol: az önce",
+      "lastCheckMinutes": "Son kontrol: {{count}} dk önce",
+      "lastCheckHours": "Son kontrol: {{count}} sa önce",
+      "lastCheckDays_one": "Son kontrol: {{count}} gün önce",
+      "lastCheckDays_other": "Son kontrol: {{count}} gün önce",
+      "lastCheckNever": "Son kontrol: henüz yok"
     },
     "help": {
       "rate": "Avisa'yı değerlendir",

@@ -155,10 +155,28 @@ export async function searchCities(query: string): Promise<CityResult[]> {
   }
 }
 
+/** Respuesta no-OK de Visual Crossing. Lleva el estado y el cuerpo para distinguir la cuota agotada. */
+export class WeatherApiError extends Error {
+  constructor(public readonly status: number, public readonly body: string) {
+    super(`Weather API error: ${status}`);
+    this.name = 'WeatherApiError';
+  }
+}
+
+export interface FetchWeatherOptions {
+  /**
+   * Nombre ya conocido de la ubicación. Si se da, no se llama a Nominatim: el refresco en segundo
+   * plano reutiliza el del último snapshot de GPS (la política de Nominatim desaconseja el
+   * tráfico automático repetitivo).
+   */
+  cityName?: string;
+}
+
 export async function fetchWeather(
   latitude: number,
   longitude: number,
-  unitGroup: 'metric' | 'us' = 'metric'
+  unitGroup: 'metric' | 'us' = 'metric',
+  options: FetchWeatherOptions = {}
 ): Promise<WeatherData> {
   const lang = toApiLanguage(i18n.language);
   const elements = [
@@ -171,11 +189,12 @@ export async function fetchWeather(
 
   const [weatherResponse, cityName] = await Promise.all([
     fetch(url),
-    reverseGeocode(latitude, longitude),
+    options.cityName ? Promise.resolve(options.cityName) : reverseGeocode(latitude, longitude),
   ]);
 
   if (!weatherResponse.ok) {
-    throw new Error(`Weather API error: ${weatherResponse.status}`);
+    const body = await weatherResponse.text().catch(() => '');
+    throw new WeatherApiError(weatherResponse.status, body.slice(0, 500));
   }
 
   const data = await weatherResponse.json();

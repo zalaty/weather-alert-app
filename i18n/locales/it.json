@@ -119,7 +119,13 @@
       "label": "Notifiche",
       "on": "Attive",
       "off": "Disattivate",
-      "hint": "Apre le impostazioni di sistema"
+      "hint": "Apre le impostazioni di sistema",
+      "lastCheckJustNow": "Ultimo controllo: adesso",
+      "lastCheckMinutes": "Ultimo controllo: {{count}} min fa",
+      "lastCheckHours": "Ultimo controllo: {{count}} h fa",
+      "lastCheckDays_one": "Ultimo controllo: {{count}} giorno fa",
+      "lastCheckDays_other": "Ultimo controllo: {{count}} giorni fa",
+      "lastCheckNever": "Ultimo controllo: nessuno finora"
     },
     "help": {
       "rate": "Valuta Avisa",

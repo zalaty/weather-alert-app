@@ -39,13 +39,25 @@ export interface ReplanOptions {
 let lastGpsData: GpsPlanningData | null = null;
 let queue: Promise<void> = Promise.resolve();
 
+export interface ReplanResult {
+  /** false si la replanificación lanzó una excepción (ya registrada en consola) */
+  ok: boolean;
+  /** Avisos programados en esta pasada (los agrupados cuentan uno a uno) */
+  scheduledCount: number;
+}
+
 /** Replanifica las notificaciones de alerta. Las llamadas se ejecutan en serie, nunca solapadas. */
-export function replanAlerts(options: ReplanOptions = {}): Promise<void> {
+export function replanAlerts(options: ReplanOptions = {}): Promise<ReplanResult> {
   if (options.gpsData) lastGpsData = options.gpsData;
-  queue = queue
+  const result = queue
     .then(() => run(options))
-    .catch((e) => console.error('Error replanning alerts:', e));
-  return queue;
+    .then((scheduledCount): ReplanResult => ({ ok: true, scheduledCount }))
+    .catch((e): ReplanResult => {
+      console.error('Error replanning alerts:', e);
+      return { ok: false, scheduledCount: 0 };
+    });
+  queue = result.then(() => undefined);
+  return result;
 }
 
 async function loadThresholds(): Promise<AlertThresholds> {
@@ -95,11 +107,12 @@ async function recordEpisode(plan: PlannedAlert, fireAt: number, immediate: bool
   });
 }
 
-async function run(options: ReplanOptions): Promise<void> {
+/** Devuelve cuántos avisos se han programado */
+async function run(options: ReplanOptions): Promise<number> {
   const source = lastGpsData ?? (await loadGpsSnapshot());
   // Sin datos de GPS con instante absoluto por hora (snapshot antiguo) no se toca nada:
   // se conserva lo ya programado y se espera al siguiente fetch.
-  if (!source || !hasPlannableHours(source.weatherData)) return;
+  if (!source || !hasPlannableHours(source.weatherData)) return 0;
 
   const [activeAlerts, thresholds, dnd, storedEpisodes] = await Promise.all([
     loadActiveAlerts(),
@@ -167,7 +180,7 @@ async function run(options: ReplanOptions): Promise<void> {
       body = group.map((a) => alertText(a.plan, displayUnits)).join('\n');
     }
     const ok = await scheduleWeatherAlertAt(id, title, body, immediate ? null : new Date(key));
-    if (!ok) return; // sin permiso de notificaciones: no se registra nada, se reintentará
+    if (!ok) return delivered.length; // sin permiso de notificaciones: no se registra nada, se reintentará
     delivered.push(...group);
   }
 
@@ -192,4 +205,6 @@ async function run(options: ReplanOptions): Promise<void> {
       units: displayUnits,
     });
   }
+
+  return delivered.length;
 }

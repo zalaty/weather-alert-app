@@ -119,7 +119,13 @@
       "label": "Notificações",
       "on": "Ativadas",
       "off": "Desativadas",
-      "hint": "Abre as configurações do sistema"
+      "hint": "Abre as configurações do sistema",
+      "lastCheckJustNow": "Última verificação: agora",
+      "lastCheckMinutes": "Última verificação: há {{count}} min",
+      "lastCheckHours": "Última verificação: há {{count}} h",
+      "lastCheckDays_one": "Última verificação: há {{count}} dia",
+      "lastCheckDays_other": "Última verificação: há {{count}} dias",
+      "lastCheckNever": "Última verificação: nenhuma ainda"
     },
     "help": {
       "rate": "Avaliar o Avisa",

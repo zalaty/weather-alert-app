@@ -119,7 +119,13 @@
       "label": "Notificaciones",
       "on": "Activadas",
       "off": "Desactivadas",
-      "hint": "Abre los ajustes del sistema"
+      "hint": "Abre los ajustes del sistema",
+      "lastCheckJustNow": "Última comprobación: ahora",
+      "lastCheckMinutes": "Última comprobación: hace {{count}} min",
+      "lastCheckHours": "Última comprobación: hace {{count}} h",
+      "lastCheckDays_one": "Última comprobación: hace {{count}} día",
+      "lastCheckDays_other": "Última comprobación: hace {{count}} días",
+      "lastCheckNever": "Última comprobación: todavía ninguna"
     },
     "help": {
       "rate": "Valorar Avisa",

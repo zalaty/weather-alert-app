@@ -8,6 +8,7 @@ import { initI18n } from '../i18n';
 import { useTheme } from '../hooks/useTheme';
 import { trackEvent } from '../services/analytics';
 import { hydrateAppearance } from '../services/appearance';
+import { syncBackgroundRefreshRegistration } from '../services/backgroundRefresh';
 import { initPurchases } from '../services/purchases';
 import { hydrateWeatherStore } from '../services/weatherPersistence';
 
@@ -48,6 +49,8 @@ export default function RootLayout() {
         setI18nReady(true);
         trackEvent('app_opened');
         initPurchases();
+        // Registra el refresco en segundo plano si hay alertas activas (o lo da de baja si no)
+        syncBackgroundRefreshRegistration();
       });
   }, []);
 

@@ -119,7 +119,13 @@
       "label": "Notifications",
       "on": "On",
       "off": "Off",
-      "hint": "Opens system settings"
+      "hint": "Opens system settings",
+      "lastCheckJustNow": "Last check: just now",
+      "lastCheckMinutes": "Last check: {{count}} min ago",
+      "lastCheckHours": "Last check: {{count}} h ago",
+      "lastCheckDays_one": "Last check: {{count}} day ago",
+      "lastCheckDays_other": "Last check: {{count}} days ago",
+      "lastCheckNever": "Last check: none yet"
     },
     "help": {
       "rate": "Rate Avisa",

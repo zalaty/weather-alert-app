@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useWeatherStore } from '../store/weatherStore';
+import { isValidCoords } from '../utils/backgroundRefresh';
 import { WeatherData } from './weatherApi';
 
 // Persistencia selectiva del store (sin middleware de Zustand, mismo estilo que alertsStorage):
@@ -27,6 +28,46 @@ interface WeatherSnapshot {
 }
 
 let subscribed = false;
+let hydrated = false;
+
+/** Escribe el snapshot de GPS. Lo usan la suscripción al store y el refresco en segundo plano. */
+export async function saveGpsSnapshot(data: Omit<WeatherSnapshot, 'v'>): Promise<void> {
+  const snapshot: WeatherSnapshot = { v: SNAPSHOT_VERSION, ...data };
+  await AsyncStorage.setItem(SNAPSHOT_KEY, JSON.stringify(snapshot));
+}
+
+export async function loadUnitsPreference(): Promise<Units> {
+  const raw = await AsyncStorage.getItem(UNITS_KEY);
+  return raw === 'us' ? 'us' : 'metric';
+}
+
+/**
+ * Últimas coordenadas de GPS guardadas (las del snapshot), sin límite de antigüedad, y el nombre
+ * de esa ubicación. Las usa el refresco en segundo plano, que nunca pide una ubicación nueva.
+ */
+export async function loadGpsLocation(): Promise<{ latitude: number; longitude: number; name?: string } | null> {
+  try {
+    const raw = await AsyncStorage.getItem(SNAPSHOT_KEY);
+    if (!raw) return null;
+    const snap = JSON.parse(raw) as WeatherSnapshot;
+    if (snap.v !== SNAPSHOT_VERSION || !isValidCoords(snap.location)) return null;
+    const name = snap.location.name || snap.weatherData?.location || undefined;
+    return { latitude: snap.location.latitude, longitude: snap.location.longitude, name };
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Fuera de la app montada (tarea en segundo plano) el store no se ha hidratado y tendría las
+ * unidades por defecto (métrico). Carga solo las unidades guardadas, y solo si la app no ha
+ * hidratado ya el store: si está abierta en el mismo runtime de JS, no se pisa nada.
+ */
+export async function ensureUnitsHydrated(): Promise<void> {
+  if (hydrated) return;
+  const units = await loadUnitsPreference();
+  if (!hydrated) useWeatherStore.getState().setUnits(units);
+}
 
 /**
  * Último tiempo obtenido por GPS, con las unidades en que se pidió. Lo usa el planificador de
@@ -67,6 +108,7 @@ export async function hydrateWeatherStore(): Promise<void> {
     }
 
     useWeatherStore.getState().hydrate(patch);
+    hydrated = true;
   } catch (e) {
     console.error('Error hydrating weather store:', e);
   }
@@ -92,14 +134,12 @@ function subscribeToChanges() {
       !state.isFromPersistedCache;
 
     if (isFreshGpsData) {
-      const snapshot: WeatherSnapshot = {
-        v: SNAPSHOT_VERSION,
+      saveGpsSnapshot({
         units: state.units,
         weatherData: state.weatherData!,
         location: state.location!,
         lastUpdated: state.lastUpdated!,
-      };
-      AsyncStorage.setItem(SNAPSHOT_KEY, JSON.stringify(snapshot)).catch(() => {});
+      }).catch(() => {});
     }
   });
 }
