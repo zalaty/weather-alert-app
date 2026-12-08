@@ -63,12 +63,19 @@
     "notifications": {
       "title": "⚠️ Alerte : {{label}}",
       "groupedTitle": "⚠️ {{count}} alertes déclenchées",
+      "groupedTitleAtPlace": "⚠️ {{count}} alertes déclenchées à {{place}}",
       "rainForecast": "Pluie prévue à {{time}} ({{value}} %)",
       "windForecast": "Vent de {{value}} prévu à {{time}}",
       "tempForecast": "Température de {{value}} prévue à {{time}}",
       "rainNow": "Probabilité de pluie actuelle : {{value}} %",
       "windNow": "Vent actuel : {{value}}",
-      "tempNow": "Température actuelle : {{value}}"
+      "tempNow": "Température actuelle : {{value}}",
+      "rainForecastAtPlace": "À {{place}}, pluie prévue à {{time}} ({{value}} %)",
+      "windForecastAtPlace": "À {{place}}, vent de {{value}} prévu à {{time}}",
+      "tempForecastAtPlace": "À {{place}}, température de {{value}} prévue à {{time}}",
+      "rainNowAtPlace": "À {{place}}, probabilité de pluie actuelle : {{value}} %",
+      "windNowAtPlace": "À {{place}}, vent actuel : {{value}}",
+      "tempNowAtPlace": "À {{place}}, température actuelle : {{value}}"
     },
     "doNotDisturb": {
       "sectionTitle": "Ne pas déranger",
@@ -119,7 +126,13 @@
       "label": "Notifications",
       "on": "Activées",
       "off": "Désactivées",
-      "hint": "Ouvre les réglages du système"
+      "hint": "Ouvre les réglages du système",
+      "lastCheckJustNow": "Dernière vérification : à l'instant",
+      "lastCheckMinutes": "Dernière vérification : il y a {{count}} min",
+      "lastCheckHours": "Dernière vérification : il y a {{count}} h",
+      "lastCheckDays_one": "Dernière vérification : il y a {{count}} jour",
+      "lastCheckDays_other": "Dernière vérification : il y a {{count}} jours",
+      "lastCheckNever": "Dernière vérification : aucune pour l'instant"
     },
     "help": {
       "rate": "Noter Avisa",

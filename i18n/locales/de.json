@@ -63,12 +63,19 @@
     "notifications": {
       "title": "⚠️ Warnung: {{label}}",
       "groupedTitle": "⚠️ {{count}} Warnungen ausgelöst",
+      "groupedTitleAtPlace": "⚠️ {{count}} Warnungen in {{place}} ausgelöst",
       "rainForecast": "Regen um {{time}} erwartet ({{value}} %)",
       "windForecast": "Wind von {{value}} um {{time}} erwartet",
       "tempForecast": "Temperatur von {{value}} um {{time}} erwartet",
       "rainNow": "Regenwahrscheinlichkeit aktuell: {{value}} %",
       "windNow": "Wind aktuell: {{value}}",
-      "tempNow": "Temperatur aktuell: {{value}}"
+      "tempNow": "Temperatur aktuell: {{value}}",
+      "rainForecastAtPlace": "Regen um {{time}} in {{place}} erwartet ({{value}} %)",
+      "windForecastAtPlace": "Wind von {{value}} um {{time}} in {{place}} erwartet",
+      "tempForecastAtPlace": "Temperatur von {{value}} um {{time}} in {{place}} erwartet",
+      "rainNowAtPlace": "Regenwahrscheinlichkeit in {{place}} aktuell: {{value}} %",
+      "windNowAtPlace": "Wind in {{place}} aktuell: {{value}}",
+      "tempNowAtPlace": "Temperatur in {{place}} aktuell: {{value}}"
     },
     "doNotDisturb": {
       "sectionTitle": "Nicht stören",
@@ -119,7 +126,13 @@
       "label": "Benachrichtigungen",
       "on": "Aktiviert",
       "off": "Deaktiviert",
-      "hint": "Öffnet die Systemeinstellungen"
+      "hint": "Öffnet die Systemeinstellungen",
+      "lastCheckJustNow": "Letzte Prüfung: gerade eben",
+      "lastCheckMinutes": "Letzte Prüfung: vor {{count}} Min.",
+      "lastCheckHours": "Letzte Prüfung: vor {{count}} Std.",
+      "lastCheckDays_one": "Letzte Prüfung: vor {{count}} Tag",
+      "lastCheckDays_other": "Letzte Prüfung: vor {{count}} Tagen",
+      "lastCheckNever": "Letzte Prüfung: noch keine"
     },
     "help": {
       "rate": "Avisa bewerten",

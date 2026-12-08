@@ -38,6 +38,9 @@ import {
 import { getCustomerInfo, restorePurchases } from '../../services/purchases';
 import { trackEvent } from '../../services/analytics';
 import { isNotificationPermissionGranted } from '../../services/notifications';
+import { loadLastBackgroundRefresh } from '../../services/backgroundRefresh';
+import { loadActiveAlerts } from '../../services/alertsStorage';
+import { timeAgo } from '../../utils/backgroundRefresh';
 import { AppearancePreference, setAppearancePreference, useAppearanceStore } from '../../services/appearance';
 import type { Units } from '../../utils/units';
 import Paywall from '../../components/Paywall';
@@ -122,6 +125,8 @@ export default function SettingsScreen() {
   const [languageSheetVisible, setLanguageSheetVisible] = useState(false);
   const [languagePreference, setLanguagePreferenceState] = useState<LanguagePreference>(getLanguagePreference);
   const [notificationsGranted, setNotificationsGranted] = useState<boolean | null>(null);
+  // Diagnóstico del refresco en segundo plano: última ejecución correcta y si hay alertas activas
+  const [backgroundCheck, setBackgroundCheck] = useState<{ lastOk: number | null; hasAlerts: boolean } | null>(null);
   const [restoring, setRestoring] = useState(false);
   const s = makeStyles(theme);
 
@@ -133,6 +138,11 @@ export default function SettingsScreen() {
         isNotificationPermissionGranted()
           .then((granted) => {
             if (!cancelled) setNotificationsGranted(granted);
+          })
+          .catch(() => {});
+        Promise.all([loadLastBackgroundRefresh(), loadActiveAlerts()])
+          .then(([lastOk, alerts]) => {
+            if (!cancelled) setBackgroundCheck({ lastOk, hasAlerts: alerts.length > 0 });
           })
           .catch(() => {});
       };
@@ -221,6 +231,23 @@ export default function SettingsScreen() {
   const notificationsValue =
     notificationsGranted == null ? '' : t(notificationsGranted ? 'settings.notifications.on' : 'settings.notifications.off');
 
+  // Solo se muestra si ya hubo alguna comprobación o si hay alertas activas (el refresco solo existe
+  // para ellas). "Todavía ninguna" con alertas activas también es información útil.
+  let backgroundCheckText: string | null = null;
+  if (backgroundCheck?.lastOk != null) {
+    const ago = timeAgo(backgroundCheck.lastOk, Date.now());
+    backgroundCheckText =
+      ago.unit === 'justNow'
+        ? t('settings.notifications.lastCheckJustNow')
+        : ago.unit === 'minutes'
+          ? t('settings.notifications.lastCheckMinutes', { count: ago.count })
+          : ago.unit === 'hours'
+            ? t('settings.notifications.lastCheckHours', { count: ago.count })
+            : t('settings.notifications.lastCheckDays', { count: ago.count });
+  } else if (backgroundCheck?.hasAlerts) {
+    backgroundCheckText = t('settings.notifications.lastCheckNever');
+  }
+
   return (
     <SafeAreaView style={s.container}>
       <ScrollView contentContainerStyle={s.content} showsVerticalScrollIndicator={false}>
@@ -304,6 +331,7 @@ export default function SettingsScreen() {
               accessibilityHint={t('settings.notifications.hint')}
             />
           </View>
+          {backgroundCheckText ? <Text style={s.sectionNote}>{backgroundCheckText}</Text> : null}
         </View>
 
         <View style={s.section}>
@@ -350,6 +378,7 @@ function makeStyles(theme: Theme) {
     screenTitle: { fontSize: Typography.xxl, fontWeight: Typography.bold, color: theme.textPrimary },
     section: { gap: Spacing.sm },
     sectionTitle: { fontSize: Typography.sm, fontWeight: Typography.semibold, color: theme.textSecondary, textTransform: 'uppercase', letterSpacing: 0.8, paddingHorizontal: Spacing.xs },
+    sectionNote: { fontSize: Typography.xs, color: theme.textSecondary, paddingHorizontal: Spacing.xs },
     card: { backgroundColor: theme.card, borderRadius: Radius.lg, overflow: 'hidden' },
     row: {
       minHeight: 52,

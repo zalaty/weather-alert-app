@@ -63,12 +63,19 @@
     "notifications": {
       "title": "⚠️ Alert: {{label}}",
       "groupedTitle": "⚠️ {{count}} alerts triggered",
+      "groupedTitleAtPlace": "⚠️ {{count}} alerts triggered in {{place}}",
       "rainForecast": "Rain expected at {{time}} ({{value}}%)",
       "windForecast": "Wind of {{value}} expected at {{time}}",
       "tempForecast": "Temperature of {{value}} expected at {{time}}",
       "rainNow": "Rain probability now: {{value}}%",
       "windNow": "Wind now: {{value}}",
-      "tempNow": "Temperature now: {{value}}"
+      "tempNow": "Temperature now: {{value}}",
+      "rainForecastAtPlace": "Rain expected at {{time}} in {{place}} ({{value}}%)",
+      "windForecastAtPlace": "Wind of {{value}} expected at {{time}} in {{place}}",
+      "tempForecastAtPlace": "Temperature of {{value}} expected at {{time}} in {{place}}",
+      "rainNowAtPlace": "Rain probability in {{place}} now: {{value}}%",
+      "windNowAtPlace": "Wind in {{place}} now: {{value}}",
+      "tempNowAtPlace": "Temperature in {{place}} now: {{value}}"
     },
     "doNotDisturb": {
       "sectionTitle": "Do Not Disturb",
@@ -119,7 +126,13 @@
       "label": "Notifications",
       "on": "On",
       "off": "Off",
-      "hint": "Opens system settings"
+      "hint": "Opens system settings",
+      "lastCheckJustNow": "Last check: just now",
+      "lastCheckMinutes": "Last check: {{count}} min ago",
+      "lastCheckHours": "Last check: {{count}} h ago",
+      "lastCheckDays_one": "Last check: {{count}} day ago",
+      "lastCheckDays_other": "Last check: {{count}} days ago",
+      "lastCheckNever": "Last check: none yet"
     },
     "help": {
       "rate": "Rate Avisa",

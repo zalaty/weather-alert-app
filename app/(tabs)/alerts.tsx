@@ -19,6 +19,7 @@ import {
 import { AlertHistoryEntry, loadAlertHistory } from '../../services/alertHistoryStorage';
 import { isConditionActiveNow } from '../../services/alertEngine';
 import { replanAlerts } from '../../services/alertScheduler';
+import { syncBackgroundRefreshRegistration } from '../../services/backgroundRefresh';
 import { isNotificationPermissionGranted, requestNotificationPermission } from '../../services/notifications';
 import { formatAlertValue } from '../../utils/alertUnits';
 import { ALERT_TYPES } from '../../constants/alertTypes';
@@ -115,6 +116,8 @@ export default function AlertsScreen() {
         const feedbackFor = pendingFeedbackRef.current ?? undefined;
         pendingFeedbackRef.current = null;
         await replanAlerts({ feedbackFor });
+        // Con alguna alerta activa se registra el refresco en segundo plano; sin ninguna, se da de baja
+        await syncBackgroundRefreshRegistration(activeAlerts);
       } catch (e) {
         console.error('Error saving alerts:', e);
       }

@@ -63,12 +63,19 @@
     "notifications": {
       "title": "⚠️ Uyarı: {{label}}",
       "groupedTitle": "⚠️ {{count}} uyarı tetiklendi",
+      "groupedTitleAtPlace": "⚠️ {{place}}: {{count}} uyarı tetiklendi",
       "rainForecast": "Saat {{time}} için yağmur bekleniyor (%{{value}})",
       "windForecast": "Saat {{time}} için {{value}} rüzgâr bekleniyor",
       "tempForecast": "Saat {{time}} için {{value}} sıcaklık bekleniyor",
       "rainNow": "Şu an yağmur olasılığı: %{{value}}",
       "windNow": "Şu an rüzgâr: {{value}}",
-      "tempNow": "Şu an sıcaklık: {{value}}"
+      "tempNow": "Şu an sıcaklık: {{value}}",
+      "rainForecastAtPlace": "{{place}}: saat {{time}} için yağmur bekleniyor (%{{value}})",
+      "windForecastAtPlace": "{{place}}: saat {{time}} için {{value}} rüzgâr bekleniyor",
+      "tempForecastAtPlace": "{{place}}: saat {{time}} için {{value}} sıcaklık bekleniyor",
+      "rainNowAtPlace": "{{place}}: şu an yağmur olasılığı %{{value}}",
+      "windNowAtPlace": "{{place}}: şu an rüzgâr {{value}}",
+      "tempNowAtPlace": "{{place}}: şu an sıcaklık {{value}}"
     },
     "doNotDisturb": {
       "sectionTitle": "Rahatsız Etme",
@@ -119,7 +126,13 @@
       "label": "Bildirimler",
       "on": "Etkin",
       "off": "Devre dışı",
-      "hint": "Sistem ayarlarını açar"
+      "hint": "Sistem ayarlarını açar",
+      "lastCheckJustNow": "Son kontrol: az önce",
+      "lastCheckMinutes": "Son kontrol: {{count}} dk önce",
+      "lastCheckHours": "Son kontrol: {{count}} sa önce",
+      "lastCheckDays_one": "Son kontrol: {{count}} gün önce",
+      "lastCheckDays_other": "Son kontrol: {{count}} gün önce",
+      "lastCheckNever": "Son kontrol: henüz yok"
     },
     "help": {
       "rate": "Avisa'yı değerlendir",
