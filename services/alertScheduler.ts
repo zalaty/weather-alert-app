@@ -1,7 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import i18n, { getIntlLocale } from '../i18n';
+import i18n, { getIntlLocale, SUPPORTED_LANGUAGES } from '../i18n';
 import { ALERT_TYPES } from '../constants/alertTypes';
 import { useWeatherStore } from '../store/weatherStore';
+import { alertTextKey, notificationPlace } from '../utils/alertNotificationText';
 import { displayAlertNumber, formatAlertValue, formatClockTime, Units } from '../utils/alertUnits';
 import { addAlertHistoryEntry } from './alertHistoryStorage';
 import {
@@ -75,16 +76,26 @@ function alertTitle(type: AlertType): string {
   return i18n.t('alerts.notifications.title', { label: i18n.t(`alerts.types.${type}.label`) });
 }
 
-/** "Lluvia prevista a las 17:00 (80 %)", "Viento de 55 km/h previsto a las 15:00"... */
-export function alertText(plan: PlannedAlert, displayUnits: Units): string {
+/**
+ * "Lluvia prevista a las 17:00 en Chiclana (80 %)", "Viento de 55 km/h previsto a las 15:00"...
+ * `place` es el nombre de la ubicación del GPS; sin él, el texto no menciona lugar.
+ */
+export function alertText(plan: PlannedAlert, displayUnits: Units, place?: string): string {
   const kind = plan.type === 'rain' ? 'rain' : plan.type === 'wind' ? 'wind' : 'temp';
   const value =
     plan.type === 'rain'
       ? displayAlertNumber('rain', plan.value, displayUnits)
       : formatAlertValue(plan.type, plan.value, displayUnits);
-  if (plan.inProgress) return i18n.t(`alerts.notifications.${kind}Now`, { value });
+  const key = alertTextKey(kind, plan.inProgress, place != null);
+  if (plan.inProgress) return i18n.t(key, { value, place });
   const time = formatClockTime(plan.eventLocalTime, getIntlLocale(i18n.language));
-  return i18n.t(`alerts.notifications.${kind}Forecast`, { value, time });
+  return i18n.t(key, { value, time, place });
+}
+
+/** Nombre del lugar de los datos de GPS, descartando el texto por defecto de cualquier idioma */
+function placeOf(weatherData: WeatherData): string | undefined {
+  const placeholders = SUPPORTED_LANGUAGES.map((lng) => i18n.t('weather.defaultLocation', { lng }));
+  return notificationPlace(weatherData.location, placeholders);
 }
 
 async function recordEpisode(plan: PlannedAlert, fireAt: number, immediate: boolean, nowMs: number, displayUnits: Units) {
@@ -121,6 +132,7 @@ async function run(options: ReplanOptions): Promise<number> {
     loadEpisodes(),
   ]);
   const displayUnits = useWeatherStore.getState().units;
+  const place = placeOf(source.weatherData);
   const now = new Date();
   const nowMs = now.getTime();
   let episodes = storedEpisodes;
@@ -134,7 +146,7 @@ async function run(options: ReplanOptions): Promise<number> {
       const shown = await scheduleWeatherAlertAt(
         `${ALERT_ID_PREFIX}feedback-${feedbackType}`,
         alertTitle(feedbackType),
-        alertText(plan, displayUnits),
+        alertText(plan, displayUnits, place),
         null
       );
       // Si el evento está a menos de LEAD_MINUTES, este aviso ya ES el del episodio: se marca
@@ -173,14 +185,14 @@ async function run(options: ReplanOptions): Promise<number> {
     if (group.length === 1) {
       id = `${ALERT_ID_PREFIX}${group[0].plan.type}`;
       title = alertTitle(group[0].plan.type);
-      body = alertText(group[0].plan, displayUnits);
+      body = alertText(group[0].plan, displayUnits, place);
     } else {
       id = immediate ? `${ALERT_ID_PREFIX}group` : `${ALERT_ID_PREFIX}group-${key}`;
       title = i18n.t('alerts.notifications.groupedTitle', { count: group.length });
-      body = group.map((a) => alertText(a.plan, displayUnits)).join('\n');
+      body = group.map((a) => alertText(a.plan, displayUnits, place)).join('\n');
     }
     const ok = await scheduleWeatherAlertAt(id, title, body, immediate ? null : new Date(key));
-    if (!ok) return delivered.length; // sin permiso de notificaciones: no se registra nada, se reintentará
+    if (!ok) return 0; // sin permiso de notificaciones: no se registra nada, se reintentará
     delivered.push(...group);
   }
 

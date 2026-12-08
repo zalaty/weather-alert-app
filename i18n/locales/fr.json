@@ -68,7 +68,13 @@
       "tempForecast": "Température de {{value}} prévue à {{time}}",
       "rainNow": "Probabilité de pluie actuelle : {{value}} %",
       "windNow": "Vent actuel : {{value}}",
-      "tempNow": "Température actuelle : {{value}}"
+      "tempNow": "Température actuelle : {{value}}",
+      "rainForecastAtPlace": "À {{place}}, pluie prévue à {{time}} ({{value}} %)",
+      "windForecastAtPlace": "À {{place}}, vent de {{value}} prévu à {{time}}",
+      "tempForecastAtPlace": "À {{place}}, température de {{value}} prévue à {{time}}",
+      "rainNowAtPlace": "À {{place}}, probabilité de pluie actuelle : {{value}} %",
+      "windNowAtPlace": "À {{place}}, vent actuel : {{value}}",
+      "tempNowAtPlace": "À {{place}}, température actuelle : {{value}}"
     },
     "doNotDisturb": {
       "sectionTitle": "Ne pas déranger",

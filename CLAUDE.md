@@ -62,7 +62,9 @@ Nominatim by reusing the saved city name. Outside the mounted app it must call `
 `ensureUnitsHydrated()` itself. It always emits `background_refresh { ok, reason, had_coords,
 scheduled_count, ms }` and flushes PostHog. Registered only while at least one alert is active
 (`syncBackgroundRefreshRegistration()`, called at startup and when alerts change); there is
-deliberately no unregister-on-inactivity. Pure helpers live in `utils/backgroundRefresh.ts`.
+deliberately no unregister-on-inactivity. The registered interval is stored; if it differs from the
+constant, the task is unregistered and re-registered, so changing it in a new version reaches
+existing installs. Pure helpers live in `utils/backgroundRefresh.ts`.
 Doesn't run in Expo Go, nor while the app is in the foreground.
 
 **Alerts**: `services/alertEngine.ts` is pure (`planAlerts`, unit-tested): for each active alert it

@@ -31,6 +31,26 @@ export function shouldRegisterBackgroundRefresh(activeAlerts: readonly string[])
   return activeAlerts.length > 0;
 }
 
+export type RegistrationAction = 'register' | 'reregister' | 'unregister' | 'none';
+
+/**
+ * Qué hacer con el registro de la tarea. `registerTaskAsync` no hace nada si ya está registrada,
+ * así que un cambio de intervalo en una versión nueva solo llega a quien ya la tenía si se da de
+ * baja y se vuelve a registrar: se compara el intervalo guardado al registrar con el actual (un
+ * registro sin intervalo guardado también se rehace).
+ */
+export function decideRegistration(params: {
+  activeAlerts: readonly string[];
+  isRegistered: boolean;
+  storedIntervalMinutes: number | null;
+  intervalMinutes: number;
+}): RegistrationAction {
+  const { activeAlerts, isRegistered, storedIntervalMinutes, intervalMinutes } = params;
+  if (!shouldRegisterBackgroundRefresh(activeAlerts)) return isRegistered ? 'unregister' : 'none';
+  if (!isRegistered) return 'register';
+  return storedIntervalMinutes === intervalMinutes ? 'none' : 'reregister';
+}
+
 // Visual Crossing responde 429 al agotar la cuota diaria, con un texto del tipo "You have exceeded
 // the maximum number of daily result records for your account".
 const QUOTA_TEXT = /exceed|maximum (daily|number)|daily (cost|limit|result)|quota|too many requests/i;

@@ -1,5 +1,6 @@
 import {
   classifyFetchError,
+  decideRegistration,
   isValidCoords,
   shouldRegisterBackgroundRefresh,
   timeAgo,
@@ -69,6 +70,31 @@ describe('shouldRegisterBackgroundRefresh', () => {
     expect(shouldRegisterBackgroundRefresh([])).toBe(false);
     expect(shouldRegisterBackgroundRefresh(['rain'])).toBe(true);
     expect(shouldRegisterBackgroundRefresh(['wind', 'temp_low'])).toBe(true);
+  });
+});
+
+describe('decideRegistration', () => {
+  const base = { intervalMinutes: 240 };
+
+  it('registra si hay alertas y no está registrada', () => {
+    expect(decideRegistration({ ...base, activeAlerts: ['rain'], isRegistered: false, storedIntervalMinutes: null })).toBe('register');
+    // Un intervalo guardado de un registro anterior no importa si ya no está registrada
+    expect(decideRegistration({ ...base, activeAlerts: ['rain'], isRegistered: false, storedIntervalMinutes: 120 })).toBe('register');
+  });
+
+  it('no toca nada si ya está registrada con el mismo intervalo', () => {
+    expect(decideRegistration({ ...base, activeAlerts: ['rain', 'wind'], isRegistered: true, storedIntervalMinutes: 240 })).toBe('none');
+  });
+
+  it('vuelve a registrar si el intervalo cambió o no consta', () => {
+    expect(decideRegistration({ ...base, activeAlerts: ['rain'], isRegistered: true, storedIntervalMinutes: 120 })).toBe('reregister');
+    expect(decideRegistration({ ...base, activeAlerts: ['rain'], isRegistered: true, storedIntervalMinutes: null })).toBe('reregister');
+  });
+
+  it('da de baja sin alertas, y sin alertas ni registro no hace nada', () => {
+    expect(decideRegistration({ ...base, activeAlerts: [], isRegistered: true, storedIntervalMinutes: 240 })).toBe('unregister');
+    expect(decideRegistration({ ...base, activeAlerts: [], isRegistered: true, storedIntervalMinutes: 120 })).toBe('unregister');
+    expect(decideRegistration({ ...base, activeAlerts: [], isRegistered: false, storedIntervalMinutes: null })).toBe('none');
   });
 });
 

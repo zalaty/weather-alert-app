@@ -4,7 +4,7 @@ import * as BackgroundTask from 'expo-background-task';
 import * as TaskManager from 'expo-task-manager';
 import { initI18n } from '../i18n';
 import {
-  BackgroundRefreshReason, classifyFetchError, shouldRegisterBackgroundRefresh,
+  BackgroundRefreshReason, classifyFetchError, decideRegistration,
 } from '../utils/backgroundRefresh';
 import { replanAlerts } from './alertScheduler';
 import { AlertType, loadActiveAlerts } from './alertsStorage';
@@ -37,8 +37,8 @@ export const BACKGROUND_REFRESH_TASK = 'avisa-background-refresh';
  * Visual Crossing (1000/día). Cada 2 h serían ~71 y cada 6 h ~166. Con avisos programados 60 min
  * antes del evento, una previsión de como mucho 4 h de antigüedad es suficiente.
  *
- * Si se cambia: registerTaskAsync no hace nada si la tarea ya está registrada, así que el nuevo
- * valor solo se aplica tras darla de baja (desactivar todas las alertas) o reinstalar.
+ * Se puede cambiar en una versión nueva: syncBackgroundRefreshRegistration compara este valor con
+ * el guardado al registrar y, si difiere, da de baja la tarea y la vuelve a registrar.
  */
 export const BACKGROUND_REFRESH_INTERVAL_MINUTES = 240;
 
@@ -179,26 +179,59 @@ TaskManager.defineTask(BACKGROUND_REFRESH_TASK, async () => {
   return BackgroundTask.BackgroundTaskResult.Success;
 });
 
+/** Intervalo (minutos) con el que se registró la tarea, para detectar cambios entre versiones */
+const REGISTERED_INTERVAL_KEY = 'backgroundRefreshIntervalMinutes';
+
+async function loadRegisteredInterval(): Promise<number | null> {
+  const raw = await AsyncStorage.getItem(REGISTERED_INTERVAL_KEY);
+  const value = raw ? Number(raw) : NaN;
+  return Number.isFinite(value) ? value : null;
+}
+
+async function register(): Promise<void> {
+  await BackgroundTask.registerTaskAsync(BACKGROUND_REFRESH_TASK, {
+    minimumInterval: BACKGROUND_REFRESH_INTERVAL_MINUTES,
+  });
+  await AsyncStorage.setItem(REGISTERED_INTERVAL_KEY, String(BACKGROUND_REFRESH_INTERVAL_MINUTES));
+}
+
+async function unregister(): Promise<void> {
+  await BackgroundTask.unregisterTaskAsync(BACKGROUND_REFRESH_TASK);
+  await AsyncStorage.removeItem(REGISTERED_INTERVAL_KEY);
+}
+
 let syncQueue: Promise<void> = Promise.resolve();
 
 /**
- * Registra la tarea si hay alguna alerta activa y la da de baja si no hay ninguna. Se llama al
- * arrancar la app y cada vez que cambian las alertas. No hay ninguna baja por inactividad: el
- * usuario que nunca abre la app porque las notificaciones ya le sirven es justo el que la necesita.
+ * Registra la tarea si hay alguna alerta activa y la da de baja si no hay ninguna. Si ya estaba
+ * registrada con otro intervalo (BACKGROUND_REFRESH_INTERVAL_MINUTES cambió en una versión nueva),
+ * la da de baja y la vuelve a registrar con el actual. Se llama al arrancar la app y cada vez que
+ * cambian las alertas. No hay ninguna baja por inactividad: el usuario que nunca abre la app porque
+ * las notificaciones ya le sirven es justo el que la necesita.
  */
 export function syncBackgroundRefreshRegistration(activeAlerts?: readonly AlertType[]): Promise<void> {
   syncQueue = syncQueue.then(async () => {
     // En Expo Go no existe: registerTaskAsync solo avisaría por consola
     if (isRunningInExpoGo()) return;
     try {
-      const alerts = activeAlerts ?? (await loadActiveAlerts());
-      if (shouldRegisterBackgroundRefresh(alerts)) {
-        // No hace nada si ya está registrada
-        await BackgroundTask.registerTaskAsync(BACKGROUND_REFRESH_TASK, {
-          minimumInterval: BACKGROUND_REFRESH_INTERVAL_MINUTES,
-        });
-      } else {
-        await BackgroundTask.unregisterTaskAsync(BACKGROUND_REFRESH_TASK);
+      const [alerts, isRegistered, storedIntervalMinutes] = await Promise.all([
+        activeAlerts ?? loadActiveAlerts(),
+        TaskManager.isTaskRegisteredAsync(BACKGROUND_REFRESH_TASK),
+        loadRegisteredInterval(),
+      ]);
+      const action = decideRegistration({
+        activeAlerts: alerts,
+        isRegistered,
+        storedIntervalMinutes,
+        intervalMinutes: BACKGROUND_REFRESH_INTERVAL_MINUTES,
+      });
+      if (action === 'register') {
+        await register();
+      } else if (action === 'reregister') {
+        await unregister();
+        await register();
+      } else if (action === 'unregister') {
+        await unregister();
       }
     } catch (e) {
       console.error('Error syncing background refresh registration:', e);
