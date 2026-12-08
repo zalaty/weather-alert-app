@@ -63,6 +63,7 @@
     "notifications": {
       "title": "⚠️ Uyarı: {{label}}",
       "groupedTitle": "⚠️ {{count}} uyarı tetiklendi",
+      "groupedTitleAtPlace": "⚠️ {{place}}: {{count}} uyarı tetiklendi",
       "rainForecast": "Saat {{time}} için yağmur bekleniyor (%{{value}})",
       "windForecast": "Saat {{time}} için {{value}} rüzgâr bekleniyor",
       "tempForecast": "Saat {{time}} için {{value}} sıcaklık bekleniyor",

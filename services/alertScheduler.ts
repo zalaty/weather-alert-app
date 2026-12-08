@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import i18n, { getIntlLocale, SUPPORTED_LANGUAGES } from '../i18n';
 import { ALERT_TYPES } from '../constants/alertTypes';
 import { useWeatherStore } from '../store/weatherStore';
-import { alertTextKey, notificationPlace } from '../utils/alertNotificationText';
+import { alertTextKey, groupedTitleKey, notificationPlace } from '../utils/alertNotificationText';
 import { displayAlertNumber, formatAlertValue, formatClockTime, Units } from '../utils/alertUnits';
 import { addAlertHistoryEntry } from './alertHistoryStorage';
 import {
@@ -188,8 +188,9 @@ async function run(options: ReplanOptions): Promise<number> {
       body = alertText(group[0].plan, displayUnits, place);
     } else {
       id = immediate ? `${ALERT_ID_PREFIX}group` : `${ALERT_ID_PREFIX}group-${key}`;
-      title = i18n.t('alerts.notifications.groupedTitle', { count: group.length });
-      body = group.map((a) => alertText(a.plan, displayUnits, place)).join('\n');
+      // El lugar va una sola vez, en el título; cada línea, sin lugar
+      title = i18n.t(groupedTitleKey(place != null), { count: group.length, place });
+      body = group.map((a) => alertText(a.plan, displayUnits)).join('\n');
     }
     const ok = await scheduleWeatherAlertAt(id, title, body, immediate ? null : new Date(key));
     if (!ok) return 0; // sin permiso de notificaciones: no se registra nada, se reintentará

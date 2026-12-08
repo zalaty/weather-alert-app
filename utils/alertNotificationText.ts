@@ -27,3 +27,11 @@ export function notificationPlace(
 export function alertTextKey(kind: AlertTextKind, inProgress: boolean, hasPlace: boolean): string {
   return `alerts.notifications.${kind}${inProgress ? 'Now' : 'Forecast'}${hasPlace ? 'AtPlace' : ''}`;
 }
+
+/**
+ * Título de la notificación agrupada (varias alertas a la vez). Con lugar, el nombre va una sola vez
+ * aquí y las líneas del cuerpo usan el texto sin lugar.
+ */
+export function groupedTitleKey(hasPlace: boolean): string {
+  return `alerts.notifications.groupedTitle${hasPlace ? 'AtPlace' : ''}`;
+}

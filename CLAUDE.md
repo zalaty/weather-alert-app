@@ -15,6 +15,16 @@ npx tsc --noEmit                 # typecheck (no linter is configured)
 npm test                         # jest (jest-expo); unit tests live in __tests__/
 ```
 
+**Development runs on Expo Go for SDK 54, not a development build.** The Play Store Expo Go
+auto-updates to the latest SDK and stops opening this project: install the SDK 54 Expo Go APK
+from https://expo.dev/go (pick SDK 54, Android), then `npx expo start` and scan the QR. Don't
+install `expo-dev-client`: on Android, autolinking links `expo-dev-launcher`/`expo-dev-menu` into
+**release** too (`debugOnly` is iOS-only), so the production AAB would carry ML Kit, Compose,
+Apollo and OkHttp 3.14.9 (clashing with the 4.12.1 pinned by `plugins/withOkHttpVersion.js`), plus
+an ML Kit `meta-data` and an `exp+weather-alert-app` scheme in the manifest. What Expo Go can't run
+(background task, RevenueCat purchases) is tested on a `preview` EAS build (release, installable
+APK) with adb — steps in `docs/WeatherApp_Proyecto.md` ("Cómo probar el refresco en segundo plano").
+
 There is no lint script — `tsc --noEmit` and `npm test` are the only automated verification
 available. `.github/workflows/ci.yml` runs both on every pull request. When adding Expo-specific packages, use
 `npx expo install <pkg>` (not plain npm) so the version matches the installed SDK.

@@ -63,6 +63,7 @@
     "notifications": {
       "title": "⚠️ Alerte : {{label}}",
       "groupedTitle": "⚠️ {{count}} alertes déclenchées",
+      "groupedTitleAtPlace": "⚠️ {{count}} alertes déclenchées à {{place}}",
       "rainForecast": "Pluie prévue à {{time}} ({{value}} %)",
       "windForecast": "Vent de {{value}} prévu à {{time}}",
       "tempForecast": "Température de {{value}} prévue à {{time}}",
